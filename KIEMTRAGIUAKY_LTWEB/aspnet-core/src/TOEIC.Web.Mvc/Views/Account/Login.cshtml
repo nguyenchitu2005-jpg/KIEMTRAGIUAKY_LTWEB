@@ -1,0 +1,143 @@
+﻿@using Abp.Authorization.Users
+@model TOEIC.Web.Models.Account.LoginFormViewModel
+@{
+    ViewBag.Title = L("LogIn");
+    var successMessage = ViewBag.SuccessMessage as string;
+}
+@section styles
+{
+    <style>
+        .login-card-body {
+            padding: 2rem;
+        }
+
+        .login-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1f2d3d;
+            margin-bottom: 1.25rem;
+        }
+
+        #LoginForm .input-group {
+            margin-bottom: 1rem;
+        }
+
+        #LoginForm .form-control {
+            height: 46px;
+            border-right: 0;
+        }
+
+        #LoginForm .input-group-text {
+            background-color: #fff;
+            border-left: 0;
+            color: #6c757d;
+            min-width: 44px;
+            justify-content: center;
+        }
+
+        #LoginForm .input-group:focus-within .form-control,
+        #LoginForm .input-group:focus-within .input-group-text {
+            border-color: #80bdff;
+        }
+
+        #LoginForm .input-group:focus-within .input-group-text {
+            color: #007bff;
+        }
+
+        .login-footer-row {
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-footer-row .icheck-primary {
+            margin-top: 0.5rem;
+        }
+
+        .login-submit-btn {
+            height: 44px;
+            font-weight: 600;
+        }
+
+        .register-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 600;
+        }
+
+        @@media (max-width: 576px) {
+            .login-card-body {
+                padding: 1.5rem;
+            }
+
+            .login-title {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+}
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/view-resources/Views/Account/Login.js" asp-append-version="true"></script>
+    </environment>
+
+    <environment names="Staging,Production">
+        <script src="~/view-resources/Views/Account/Login.min.js" asp-append-version="true"></script>
+    </environment>
+}
+<h4 class="text-center login-title">@L("LogIn")</h4>
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i> @successMessage
+    </div>
+}
+<form id="LoginForm" asp-action="Login" method="post">
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <input type="hidden" name="returnUrlHash" id="ReturnUrlHash" />
+    <div class="input-group mb-3">
+        <input type="text" name="usernameOrEmailAddress" class="form-control" placeholder="@L("UserNameOrEmail")" autocomplete="username" required autofocus maxlength="@AbpUserBase.MaxEmailAddressLength">
+        <div class="input-group-append">
+            <div class="input-group-text">
+                <span class="fas fa-user"></span>
+            </div>
+        </div>
+    </div>
+    <div class="input-group mb-3">
+        <input type="password" class="form-control" name="Password" autocomplete="current-password" placeholder="@L("Password")" required maxlength="@AbpUserBase.MaxPlainPasswordLength">
+        <div class="input-group-append">
+            <div class="input-group-text">
+                <span class="fas fa-lock"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row login-footer-row">
+        <div class="col-sm-7 col-12">
+            <div class="icheck-primary">
+                <input type="checkbox" id="RememberMe" name="RememberMe" value="true">
+                <label for="RememberMe">
+                    @L("RememberMe")
+                </label>
+            </div>
+        </div>
+        <div class="col-sm-5 col-12">
+            <button type="submit" id="LoginButton" class="btn btn-primary btn-block btn-flat login-submit-btn">@L("LogIn")</button>
+        </div>
+    </div>
+</form>
+@*<div class="social-auth-links text-center mb-3">
+        <p>- OR -</p>
+        <a href="javascript:;" class="btn btn-block btn-primary">
+            <i class="fab fa-facebook mr-2"></i> Sign in using Facebook
+        </a>
+        <a href="javascript:;" class="btn btn-block btn-danger">
+            <i class="fab fa-google-plus mr-2"></i> Sign in using Google+
+        </a>
+    </div>*@
+@if (Model.IsSelfRegistrationAllowed)
+{
+    <div class="text-center">
+        <a asp-action="Register" class="register-link"><i class="fa fa-plus-circle"></i> @L("Register")</a>
+    </div>
+}

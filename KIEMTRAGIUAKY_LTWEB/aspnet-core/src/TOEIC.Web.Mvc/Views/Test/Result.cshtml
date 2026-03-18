@@ -1,0 +1,270 @@
+@using TOEIC.Web.Startup
+@model TOEIC.Exams.Dto.ExamResultDto
+@{
+    ViewBag.Title = "Kết quả bài thi";
+    ViewBag.CurrentPageName = PageNames.Test;
+    var totalQuestions = Model.TotalCorrect + Model.TotalWrong + Model.TotalSkipped;
+    var percentage = totalQuestions > 0 ? (Model.TotalCorrect * 100.0 / totalQuestions) : 0;
+}
+
+@section styles {
+    <style>
+        .result-actions {
+            display: inline-flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .result-action-btn {
+            position: relative;
+            overflow: hidden;
+            min-width: 170px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .result-action-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -60%;
+            width: 36%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.24);
+            transform: skewX(-22deg);
+            transition: left 0.45s ease;
+            pointer-events: none;
+        }
+
+        .result-action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+
+        .result-action-btn:hover::after {
+            left: 130%;
+        }
+
+        .result-action-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-action-btn.btn-secondary {
+            box-shadow: 0 10px 20px rgba(55, 65, 81, 0.20);
+        }
+
+        .result-action-btn.btn-info {
+            box-shadow: 0 10px 20px rgba(8, 145, 178, 0.24);
+        }
+
+        .result-status-badge {
+            width: 104px !important;
+            min-width: 104px !important;
+            max-width: 104px !important;
+            height: 30px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .result-value-cell {
+            text-align: center;
+        }
+
+        .result-status-badge i {
+            font-size: 11px;
+        }
+
+        .result-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .result-summary-card.info-box {
+            margin-bottom: 0;
+            min-height: 122px;
+        }
+
+        .result-summary-card .info-box-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-summary-card .info-box-number {
+            font-size: 28px;
+            line-height: 1.2;
+        }
+
+        .result-time-info {
+            margin: 10px 0 16px;
+        }
+
+        @@media (max-width: 1199.98px) {
+            .result-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            .content-header .col-sm-6.text-right {
+                text-align: left !important;
+                margin-top: 10px;
+            }
+
+            .result-actions {
+                width: 100%;
+            }
+
+            .result-action-btn {
+                flex: 1 1 calc(50% - 5px);
+                min-width: 0;
+            }
+
+            .result-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0"><i class="fas fa-chart-bar text-primary"></i> Kết quả bài thi</h1>
+            </div>
+            <div class="col-sm-6 text-right">
+                <div class="result-actions">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary result-action-btn">
+                        <i class="fas fa-arrow-left"></i> Về danh sách đề
+                    </a>
+                    <a href="@Url.Action("History")" class="btn btn-info result-action-btn">
+                        <i class="fas fa-history"></i> Lịch sử thi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="result-summary-grid">
+            <div class="info-box bg-gradient-primary result-summary-card">
+                <span class="info-box-icon"><i class="fas fa-trophy"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Điểm dự kiến</span>
+                    <span class="info-box-number">@Model.ExpectedScore / 495</span>
+                </div>
+            </div>
+            <div class="info-box bg-gradient-success result-summary-card">
+                <span class="info-box-icon"><i class="fas fa-check"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Trả lời đúng</span>
+                    <span class="info-box-number">@Model.TotalCorrect / @totalQuestions</span>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: @percentage%"></div>
+                    </div>
+                    <span class="progress-description">@percentage.ToString("F1")% chính xác</span>
+                </div>
+            </div>
+            <div class="info-box bg-gradient-danger result-summary-card">
+                <span class="info-box-icon"><i class="fas fa-times"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Sai</span>
+                    <span class="info-box-number">@Model.TotalWrong</span>
+                </div>
+            </div>
+            <div class="info-box bg-gradient-warning result-summary-card">
+                <span class="info-box-icon"><i class="fas fa-minus-circle"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Bỏ qua</span>
+                    <span class="info-box-number">@Model.TotalSkipped</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="small text-muted result-time-info">
+            <i class="fas fa-clock"></i> Bắt đầu: @Model.StartTime.ToString("HH:mm:ss dd/MM/yyyy")
+            @if (Model.EndTime.HasValue)
+            {
+                <br /><i class="fas fa-flag-checkered"></i> <text>Kết thúc: @Model.EndTime.Value.ToString("HH:mm:ss dd/MM/yyyy")</text>
+            }
+        </div>
+
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-list-alt"></i> Chi tiết bài làm - @Model.ExamTitle</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped m-0">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th style="width:80px">Câu</th>
+                                <th>Nội dung</th>
+                                <th style="width:120px">Bạn chọn</th>
+                                <th style="width:120px">Đáp án đúng</th>
+                                <th style="width:130px">Kết quả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sa in Model.StudentAnswers)
+                            {
+                                var bgClass = sa.IsCorrect ? "" : (string.IsNullOrEmpty(sa.SelectedOption) ? "table-warning" : "table-danger");
+                                <tr class="@bgClass">
+                                    <td><strong>@sa.Question?.QuestionNo</strong></td>
+                                    <td>@sa.Question?.Content</td>
+                                    <td>
+                                        @if (string.IsNullOrEmpty(sa.SelectedOption))
+                                        {
+                                            <span class="text-muted">- Bỏ qua</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="font-weight-bold">@sa.SelectedOption</span>
+                                        }
+                                    </td>
+                                    <td><span class="text-success font-weight-bold">@sa.Question?.CorrectAnswer</span></td>
+                                    <td class="result-value-cell">
+                                        @if (sa.IsCorrect)
+                                        {
+                                            <span class="badge badge-success result-status-badge"><i class="fas fa-check"></i> Đúng</span>
+                                        }
+                                        else if (string.IsNullOrEmpty(sa.SelectedOption))
+                                        {
+                                            <span class="badge badge-warning result-status-badge"><i class="fas fa-minus"></i> Bỏ qua</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger result-status-badge"><i class="fas fa-times"></i> Sai</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

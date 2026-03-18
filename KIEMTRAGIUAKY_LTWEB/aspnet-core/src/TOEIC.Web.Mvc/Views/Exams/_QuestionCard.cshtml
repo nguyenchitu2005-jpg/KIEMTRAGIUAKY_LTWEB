@@ -1,0 +1,45 @@
+﻿@model TOEIC.Exams.Dto.QuestionDto
+
+<div class="card mb-2 question-card"
+     data-id="@Model.Id"
+     data-content="@Model.Content"
+     data-opta="@Model.OptionA"
+     data-optb="@Model.OptionB"
+     data-optc="@Model.OptionC"
+     data-optd="@Model.OptionD"
+     data-correct="@Model.CorrectAnswer"
+     data-shuffle="@Model.IsShuffle.ToString().ToLower()">
+    <div class="card-body py-2 px-3">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="question-text">
+                <strong class="text-primary">Câu @Model.QuestionNo:</strong>
+                <span>@Model.Content</span>
+            </div>
+            <button class="btn btn-sm btn-outline-primary btn-edit-q ml-2" title="Sửa">
+                <i class="fas fa-edit"></i>
+            </button>
+        </div>
+        <div class="answer-row">
+            <div class="answer-item @(Model.CorrectAnswer == "A" ? "is-correct" : "")">
+                <span class="answer-label">A.</span>
+                <span class="answer-value">@Model.OptionA</span>
+            </div>
+            <div class="answer-item @(Model.CorrectAnswer == "B" ? "is-correct" : "")">
+                <span class="answer-label">B.</span>
+                <span class="answer-value">@Model.OptionB</span>
+            </div>
+            <div class="answer-item @(Model.CorrectAnswer == "C" ? "is-correct" : "")">
+                <span class="answer-label">C.</span>
+                <span class="answer-value">@Model.OptionC</span>
+            </div>
+            <div class="answer-item @(Model.CorrectAnswer == "D" ? "is-correct" : "")">
+                <span class="answer-label">D.</span>
+                <span class="answer-value">@Model.OptionD</span>
+            </div>
+        </div>
+        @if (!Model.IsShuffle)
+        {
+            <small class="badge badge-secondary mt-1"><i class="fas fa-lock"></i> Không trộn</small>
+        }
+    </div>
+</div>

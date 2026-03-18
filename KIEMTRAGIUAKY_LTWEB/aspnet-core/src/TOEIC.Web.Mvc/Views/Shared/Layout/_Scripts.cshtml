@@ -1,0 +1,102 @@
+﻿@using System.Globalization
+@using Microsoft.AspNetCore.Hosting
+@using Abp.AspNetCore.Mvc.Caching
+@using Abp.CachedUniqueKeys
+@inject TOEIC.Timing.AppTimes AppTimes
+@inject IWebHostEnvironment HostingEnvironment
+@inject ICachedUniqueKeyPerUser CachedUniqueKeyPerUser
+@inject IGetScriptsResponsePerUserConfiguration GetScriptsResponsePerUserConfiguration
+@{
+    var bundlePath = "view-resources/Views/_Bundles/shared-layout.min.js";
+    var useBundle = HostingEnvironment.WebRootFileProvider.GetFileInfo(bundlePath).Exists;
+}
+
+@if (useBundle)
+{
+    <script src="~/view-resources/Views/_Bundles/shared-layout.min.js" asp-append-version="true"></script>
+}
+else
+{
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@2.2.2/js/dataTables.min.js"></script>
+    <script src="~/Common/helpers.js" asp-append-version="true"></script>
+    <script src="~/Common/datatables.ajax.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs4@2.2.2/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-responsive@3.0.4/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-responsive-bs4@3.0.4/js/responsive.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-buttons@3.2.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-buttons-bs4@3.2.2/js/buttons.bootstrap4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-blockui@2.7.0/jquery.blockUI.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/spin.js@2.3.2/spin.min.js"></script>
+    <script src="~/libs-ext/spin/jquery.spin.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert@2.1.2/dist/sweetalert.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.30.1/min/moment-with-locales.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/%40microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/abp-web-resources@6.1.0/Abp/Framework/scripts/abp.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/abp-web-resources@6.1.0/Abp/Framework/scripts/libs/abp.jquery.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/abp-web-resources@6.1.0/Abp/Framework/scripts/libs/abp.toastr.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/abp-web-resources@6.1.0/Abp/Framework/scripts/libs/abp.blockUI.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/abp-web-resources@6.1.0/Abp/Framework/scripts/libs/abp.spin.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/abp-web-resources@6.1.0/Abp/Framework/scripts/libs/abp.sweet-alert.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/abp-web-resources@6.1.0/Abp/Framework/scripts/libs/abp.signalr-client.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/push.js@1.0.12/bin/push.min.js"></script>
+    <script src="~/js/abp.dataTable.js" asp-append-version="true"></script>
+    <script src="~/js/main.js" asp-append-version="true"></script>
+}
+<script type="text/javascript">
+    // This is used to get the application's root path from javascript.
+    // It's useful if you're running application in a virtual directory under IIS.
+    var abp = abp || {};
+    abp.appPath = '@ApplicationPath';
+</script>
+
+@if (CultureInfo.CurrentUICulture.Name != "en")
+{
+    var normalizedCurrentUICultureName = CultureInfo.CurrentUICulture.Name.Replace("-", "_");
+    var localizationFileNameWithExtension = "messages_";
+    switch (normalizedCurrentUICultureName)
+    {
+        case "zh_Hans":
+            localizationFileNameWithExtension += "zh";
+            break;
+        case "es_MX":
+            localizationFileNameWithExtension += "es";
+            break;
+        default:
+            localizationFileNameWithExtension += normalizedCurrentUICultureName;
+            break;
+    }
+    localizationFileNameWithExtension += ".min.js";
+
+    if (useBundle)
+    {
+        <script src="~/libs/jquery-validate/localization/@localizationFileNameWithExtension" asp-append-version="true"></script>
+    }
+    else
+    {
+        <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/localization/@localizationFileNameWithExtension"></script>
+    }
+}
+
+<script type="text/javascript">
+        // Localizing momentjs
+        moment.locale('@CultureInfo.CurrentUICulture.Name');
+</script>
+
+<!-- Dynamic scripts of ABP system (They are created on runtime and can not be bundled) -->
+<script src="~/AbpServiceProxies/GetAll?v=@(AppTimes.StartupTime.Ticks)" type="text/javascript"></script>
+
+@if (GetScriptsResponsePerUserConfiguration.IsEnabled)
+{
+    <script src="@(ApplicationPath)AbpScripts/GetScripts?v=@(await CachedUniqueKeyPerUser.GetKeyAsync(GetScriptsResponsePerUserCache.CacheName))" type="text/javascript"></script>
+}
+else
+{
+    <script src="@(ApplicationPath)AbpScripts/GetScripts?v=@(AppTimes.StartupTime.Ticks)" type="text/javascript"></script>
+}
+

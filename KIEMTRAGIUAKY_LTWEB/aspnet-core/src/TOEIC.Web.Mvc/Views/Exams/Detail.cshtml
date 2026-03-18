@@ -1,0 +1,328 @@
+@using TOEIC.Web.Startup
+@model TOEIC.Exams.Dto.ExamDetailDto
+@{
+    ViewBag.Title = "Chi tiết đề thi: " + Model.Title;
+    ViewBag.CurrentPageName = PageNames.Exams;
+    var part5 = Model.Questions.Where(q => q.PartNumber == 5 && q.PassageId == null).OrderBy(q => q.QuestionNo).ToList();
+    var part6Passages = Model.Passages.Where(p => p.Questions != null && p.Questions.Any(q => q.PartNumber == 6)).ToList();
+    var part7Passages = Model.Passages.Where(p => p.Questions != null && p.Questions.Any(q => q.PartNumber == 7)).ToList();
+}
+
+<style>
+    .passage-card {
+        border: 1px solid #d9dee4;
+        border-radius: 6px;
+    }
+
+    .passage-title {
+        margin-bottom: 12px;
+    }
+
+    .passage-content {
+        margin: 0;
+        white-space: pre-line;
+        line-height: 1.8;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        font-size: 16px;
+        color: #1f2d3d;
+        text-align: left;
+    }
+
+    .question-card .question-text {
+        line-height: 1.65;
+        margin-right: 12px;
+    }
+
+    .passage-layout {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 16px;
+        align-items: flex-start;
+    }
+
+    .passage-layout .passage-col {
+        flex: 1 1 360px;
+        max-width: 520px;
+    }
+
+    .passage-layout .questions-col {
+        flex: 2 1 560px;
+        min-width: 0;
+    }
+
+    .question-card .answer-row {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 8px 16px;
+    }
+
+    .question-card .answer-item {
+        line-height: 1.55;
+        margin-bottom: 0;
+        min-width: 0;
+    }
+
+    .question-card .answer-item.is-correct {
+        color: #28a745;
+        font-weight: 700;
+    }
+
+    .question-card .answer-label {
+        font-weight: 700;
+        margin-right: 4px;
+    }
+
+    .question-card .answer-value {
+        word-break: break-word;
+    }
+
+    @@media (max-width: 1199.98px) {
+        .passage-layout .passage-col {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0"><i class="fas fa-file-alt text-primary"></i> @Model.Title</h1>
+                <small class="text-muted">
+                    Thời gian: @Model.Duration phút |
+                    Tổng: @Model.Questions.Count câu |
+                    Trạng thái:
+                    @if (Model.Status == TOEIC.AppEntities.ExamStatus.Published)
+                    {
+                        <span class="badge badge-success">Đã xuất bản</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-warning">Bản nháp</span>
+                    }
+                </small>
+            </div>
+            <div class="col-sm-6 text-right">
+                <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <i class="fas fa-check-circle"></i> @TempData["Success"]
+            </div>
+        }
+
+        <!-- Part 5 -->
+        @if (part5.Any())
+        {
+            <div class="card card-info card-outline">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-list-ol"></i> Part 5 - Incomplete Sentences (@part5.Count câu)</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @foreach (var q in part5)
+                    {
+                        @await Html.PartialAsync("_QuestionCard", q)
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Part 6 -->
+        @if (part6Passages.Any())
+        {
+            <div class="card card-warning card-outline">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-book"></i> Part 6 - Text Completion (@part6Passages.Sum(p => p.Questions.Count) câu)</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @foreach (var passage in part6Passages)
+                    {
+                        <div class="passage-layout">
+                            <div class="passage-col">
+                                <div class="card bg-light passage-card mb-3">
+                                    <div class="card-header passage-title"><strong>Đoạn văn #@passage.Id</strong></div>
+                                    <div class="card-body">
+                                        <div class="passage-content">@passage.Content?.Replace("□", "- ").Replace("☐", "- ")</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="questions-col">
+                                @foreach (var q in passage.Questions.OrderBy(q => q.QuestionNo))
+                                {
+                                    @await Html.PartialAsync("_QuestionCard", q)
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Part 7 -->
+        @if (part7Passages.Any())
+        {
+            <div class="card card-danger card-outline">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-newspaper"></i> Part 7 - Reading Comprehension (@part7Passages.Sum(p => p.Questions.Count) câu)</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @foreach (var passage in part7Passages)
+                    {
+                        <div class="passage-layout">
+                            <div class="passage-col">
+                                <div class="card bg-light passage-card mb-3">
+                                    <div class="card-header passage-title"><strong>Đoạn văn #@passage.Id</strong></div>
+                                    <div class="card-body">
+                                        <div class="passage-content">@passage.Content?.Replace("□", "- ").Replace("☐", "- ")</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="questions-col">
+                                @foreach (var q in passage.Questions.OrderBy(q => q.QuestionNo))
+                                {
+                                    @await Html.PartialAsync("_QuestionCard", q)
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Edit Question Modal -->
+<div class="modal fade" id="editQuestionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-edit"></i> Chỉnh sửa câu hỏi</h5>
+                <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-id" />
+                <div class="form-group">
+                    <label>Nội dung câu hỏi:</label>
+                    <textarea id="edit-content" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>A:</label>
+                            <input type="text" id="edit-optA" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>B:</label>
+                            <input type="text" id="edit-optB" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>C:</label>
+                            <input type="text" id="edit-optC" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>D:</label>
+                            <input type="text" id="edit-optD" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Đáp án đúng:</label>
+                            <select id="edit-correct" class="form-control">
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Trộn đáp án:</label>
+                            <select id="edit-shuffle" class="form-control">
+                                <option value="true">Có (Shuffle)</option>
+                                <option value="false">Không</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="btnSaveQuestion">
+                    <i class="fas fa-save"></i> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).on('click', '.btn-edit-q', function () {
+            var $card = $(this).closest('.question-card');
+            $('#edit-id').val($card.data('id'));
+            $('#edit-content').val($card.data('content'));
+            $('#edit-optA').val($card.data('opta'));
+            $('#edit-optB').val($card.data('optb'));
+            $('#edit-optC').val($card.data('optc'));
+            $('#edit-optD').val($card.data('optd'));
+            $('#edit-correct').val($card.data('correct'));
+            $('#edit-shuffle').val($card.data('shuffle').toString());
+            $('#editQuestionModal').modal('show');
+        });
+
+        $('#btnSaveQuestion').click(function () {
+            var data = {
+                id: parseInt($('#edit-id').val()),
+                content: $('#edit-content').val(),
+                optionA: $('#edit-optA').val(),
+                optionB: $('#edit-optB').val(),
+                optionC: $('#edit-optC').val(),
+                optionD: $('#edit-optD').val(),
+                correctAnswer: $('#edit-correct').val(),
+                isShuffle: $('#edit-shuffle').val() === 'true'
+            };
+            $.ajax({
+                url: '/Exams/EditQuestion',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function () {
+                    location.reload();
+                },
+                error: function () {
+                    alert('Lỗi khi cập nhật câu hỏi!');
+                }
+            });
+        });
+    </script>
+}

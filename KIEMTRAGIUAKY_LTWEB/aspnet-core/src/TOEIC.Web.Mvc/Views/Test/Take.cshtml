@@ -1,0 +1,649 @@
+@using TOEIC.Web.Startup
+@model TOEIC.Exams.Dto.ExamDetailDto
+@{
+    ViewBag.Title = "Làm bài: " + Model.Title;
+    ViewBag.CurrentPageName = PageNames.Test;
+    var allQuestions = Model.Questions.OrderBy(q => q.QuestionNo).ToList();
+    var part5 = allQuestions.Where(q => q.PartNumber == 5 && q.PassageId == null).ToList();
+    var part6Passages = Model.Passages?.Where(p => p.Questions != null && p.Questions.Any(q => q.PartNumber == 6)).ToList() ?? new List<TOEIC.Exams.Dto.PassageDto>();
+    var part7Passages = Model.Passages?.Where(p => p.Questions != null && p.Questions.Any(q => q.PartNumber == 7)).ToList() ?? new List<TOEIC.Exams.Dto.PassageDto>();
+    var startTime = (DateTime)ViewBag.StartTime;
+}
+
+<style>
+    .test-workspace {
+        background:
+            radial-gradient(circle at top left, rgba(13, 110, 122, 0.18), transparent 24%),
+            radial-gradient(circle at top right, rgba(22, 67, 106, 0.16), transparent 28%),
+            linear-gradient(180deg, #f4f8fc 0%, #eef5f8 100%);
+        min-height: calc(100vh - 57px);
+        padding-bottom: 32px;
+    }
+
+    #timer-bar {
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 24px;
+        background: linear-gradient(135deg, #153a5b 0%, #0f6d7a 60%, #1f95a3 100%);
+        color: #fff;
+        box-shadow: 0 16px 36px rgba(16, 52, 83, 0.24);
+    }
+
+    #timer-bar.warning {
+        background: linear-gradient(135deg, #9c5b0f 0%, #d97c10 100%);
+    }
+
+    #timer-bar.danger {
+        background: linear-gradient(135deg, #8f1f2b 0%, #d64045 100%);
+        animation: pulse 1s infinite;
+    }
+
+    .timer-main,
+    .timer-status {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .timer-main i,
+    .timer-status i {
+        font-size: 18px;
+    }
+
+    .timer-title {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .timer-subtitle {
+        margin: 2px 0 0;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 13px;
+    }
+
+    #timer-text {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+    }
+
+    .submit-pill {
+        border: none;
+        border-radius: 16px;
+        background: #fff0c7;
+        color: #805100;
+        font-weight: 700;
+        padding: 12px 18px;
+        box-shadow: 0 10px 24px rgba(91, 64, 6, 0.16);
+    }
+
+    .test-body {
+        padding-top: 24px;
+    }
+
+    .overview-card,
+    .question-panel,
+    .navigator-panel {
+        background: rgba(255, 255, 255, 0.90);
+        border: 1px solid rgba(191, 207, 220, 0.76);
+        border-radius: 24px;
+        box-shadow: 0 18px 42px rgba(27, 54, 83, 0.10);
+    }
+
+    .overview-card {
+        padding: 22px 24px;
+        margin-bottom: 20px;
+    }
+
+    .overview-grid {
+        display: grid;
+        grid-template-columns: 2fr repeat(3, 1fr);
+        gap: 14px;
+    }
+
+    .overview-main h2 {
+        margin: 0 0 10px;
+        color: #143551;
+        font-weight: 800;
+        font-size: 28px;
+    }
+
+    .overview-main p {
+        margin: 0;
+        color: #617488;
+        line-height: 1.7;
+    }
+
+    .overview-metric {
+        background: #f5f9fc;
+        border: 1px solid #dde7ee;
+        border-radius: 18px;
+        padding: 16px;
+    }
+
+    .overview-metric .label {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #6f8294;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .overview-metric .value {
+        display: block;
+        font-size: 22px;
+        line-height: 1.2;
+        color: #173b59;
+        font-weight: 800;
+    }
+
+    .section-block {
+        margin-bottom: 18px;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 14px;
+        font-size: 24px;
+        font-weight: 800;
+        color: #153650;
+    }
+
+    .section-title .badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #16436a 0%, #14928c 100%);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+    }
+
+    .question-panel {
+        padding: 22px;
+        margin-bottom: 16px;
+    }
+
+    .q-item {
+        border: 1px solid #dce6ee;
+        border-left: 5px solid #1a7e88;
+        padding: 18px 18px 16px;
+        margin-bottom: 14px;
+        background: #fbfdff;
+        border-radius: 18px;
+        line-height: 1.75;
+    }
+
+    .question-text {
+        color: #21394f;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .question-no {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 84px;
+        padding: 6px 10px;
+        margin-right: 8px;
+        border-radius: 999px;
+        background: #e8f5f6;
+        color: #16626e;
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    .option-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .option-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #d9e4ec;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        line-height: 1.6;
+        margin: 0;
+        background: #fff;
+    }
+
+    .option-label:hover {
+        border-color: #19929a;
+        background: #eef9fa;
+    }
+
+    .option-label input {
+        margin-top: 4px;
+        flex-shrink: 0;
+    }
+
+    .option-label span {
+        flex: 1;
+        color: #284055;
+    }
+
+    .option-label input:checked + span {
+        color: #0f5e69;
+        font-weight: 700;
+    }
+
+    .option-label:has(input:checked) {
+        border-color: #14928c;
+        background: #e6f8f7;
+        box-shadow: inset 0 0 0 1px rgba(20, 146, 140, 0.08);
+    }
+
+    .passage-layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        gap: 18px;
+        margin-bottom: 16px;
+    }
+
+    .passage-card {
+        border: 1px solid #dbe5ec;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+        height: fit-content;
+        position: sticky;
+        top: 104px;
+    }
+
+    .passage-card .card-body {
+        padding: 20px 22px;
+    }
+
+    .passage-content {
+        margin: 0;
+        white-space: pre-line;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        font-size: 15px;
+        line-height: 1.85;
+        text-align: left;
+        color: #1f3346;
+    }
+
+    .navigator-panel {
+        padding: 18px;
+        position: sticky;
+        top: 104px;
+    }
+
+    .navigator-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 14px;
+        color: #183954;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .navigator-hint {
+        color: #677b8d;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 14px;
+    }
+
+    .nav-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .q-nav-btn {
+        width: 100%;
+        border-radius: 14px;
+        padding: 10px 0;
+        font-weight: 700;
+        border: 1px solid #d3dee7;
+        color: #466277;
+        background: #fff;
+    }
+
+    .q-nav-btn:hover,
+    .q-nav-btn:focus {
+        border-color: #19929a;
+        color: #0f5e69;
+        background: #eef9fa;
+    }
+
+    .q-nav-btn.answered {
+        background: linear-gradient(135deg, #1b8a75 0%, #22b07f 100%);
+        color: #fff;
+        border-color: #1b8a75;
+    }
+
+    .navigator-legend {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #e3ebf0;
+        color: #677b8d;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .legend-dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .legend-dot.done {
+        background: #1b9d79;
+    }
+
+    .legend-dot.pending {
+        background: #d3dee7;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.72; }
+    }
+
+    @@media (max-width: 1199.98px) {
+        .overview-grid,
+        .passage-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .passage-card,
+        .navigator-panel {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        #timer-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .timer-status {
+            justify-content: space-between;
+        }
+
+        .nav-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+</style>
+
+<div class="test-workspace">
+    <div id="timer-bar">
+        <div class="timer-main">
+            <i class="fas fa-file-signature"></i>
+            <div>
+                <p class="timer-title">@Model.Title</p>
+                <p class="timer-subtitle">Không gian làm bài reading có bộ đếm giờ và bảng điều hướng từng câu.</p>
+            </div>
+        </div>
+        <div class="timer-status">
+            <div>
+                <div class="timer-subtitle">Thời gian còn lại</div>
+                <div id="timer-text">@Model.Duration:00</div>
+            </div>
+            <button class="submit-pill" id="btnSubmit">
+                <i class="fas fa-paper-plane mr-1"></i>
+                Nộp bài
+            </button>
+        </div>
+    </div>
+
+    <section class="content test-body">
+        <div class="container-fluid">
+            <div class="overview-card">
+                <div class="overview-grid">
+                    <div class="overview-main">
+                        <h2>Giao diện làm bài tập trung và rõ ràng</h2>
+                        <p>Đọc passage, chọn đáp án và theo dõi tiến độ làm bài ở cột bên phải. Hệ thống sẽ tự động nộp bài khi hết giờ.</p>
+                    </div>
+                    <div class="overview-metric">
+                        <span class="label">Tổng câu hỏi</span>
+                        <span class="value">@allQuestions.Count câu</span>
+                    </div>
+                    <div class="overview-metric">
+                        <span class="label">Thời lượng</span>
+                        <span class="value">@Model.Duration phút</span>
+                    </div>
+                    <div class="overview-metric">
+                        <span class="label">Nội dung</span>
+                        <span class="value">Part 5-7</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-xl-9" id="questions-area">
+                    @if (part5.Any())
+                    {
+                        <div class="section-block">
+                            <h2 class="section-title"><span class="badge">5</span> Part 5 - Incomplete Sentences</h2>
+                            <div class="question-panel">
+                                @foreach (var q in part5)
+                                {
+                                    <div class="q-item" id="q-@q.Id">
+                                        <div class="question-text">
+                                            <strong class="question-no">Câu @q.QuestionNo</strong>
+                                            <span>@q.Content</span>
+                                        </div>
+                                        <div class="option-list">
+                                            <label class="option-label"><input type="radio" name="q_@q.Id" value="A" class="answer-input" data-qid="@q.Id"> <span>A. @q.OptionA</span></label>
+                                            <label class="option-label"><input type="radio" name="q_@q.Id" value="B" class="answer-input" data-qid="@q.Id"> <span>B. @q.OptionB</span></label>
+                                            <label class="option-label"><input type="radio" name="q_@q.Id" value="C" class="answer-input" data-qid="@q.Id"> <span>C. @q.OptionC</span></label>
+                                            <label class="option-label"><input type="radio" name="q_@q.Id" value="D" class="answer-input" data-qid="@q.Id"> <span>D. @q.OptionD</span></label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (part6Passages.Any())
+                    {
+                        <div class="section-block">
+                            <h2 class="section-title"><span class="badge">6</span> Part 6 - Text Completion</h2>
+                            <div class="question-panel">
+                                @foreach (var passage in part6Passages)
+                                {
+                                    <div class="passage-layout">
+                                        <div class="card passage-card">
+                                            <div class="card-body">
+                                                <div class="passage-content">@passage.Content?.Replace("□", "- ").Replace("☐", "- ")</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            @foreach (var q in passage.Questions.OrderBy(q => q.QuestionNo))
+                                            {
+                                                <div class="q-item" id="q-@q.Id">
+                                                    <div class="question-text">
+                                                        <strong class="question-no">Câu @q.QuestionNo</strong>
+                                                        <span>@q.Content</span>
+                                                    </div>
+                                                    <div class="option-list">
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="A" class="answer-input" data-qid="@q.Id"> <span>A. @q.OptionA</span></label>
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="B" class="answer-input" data-qid="@q.Id"> <span>B. @q.OptionB</span></label>
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="C" class="answer-input" data-qid="@q.Id"> <span>C. @q.OptionC</span></label>
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="D" class="answer-input" data-qid="@q.Id"> <span>D. @q.OptionD</span></label>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (part7Passages.Any())
+                    {
+                        <div class="section-block">
+                            <h2 class="section-title"><span class="badge">7</span> Part 7 - Reading Comprehension</h2>
+                            <div class="question-panel">
+                                @foreach (var passage in part7Passages)
+                                {
+                                    <div class="passage-layout">
+                                        <div class="card passage-card">
+                                            <div class="card-body">
+                                                <div class="passage-content">@passage.Content?.Replace("□", "- ").Replace("☐", "- ")</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            @foreach (var q in passage.Questions.OrderBy(q => q.QuestionNo))
+                                            {
+                                                <div class="q-item" id="q-@q.Id">
+                                                    <div class="question-text">
+                                                        <strong class="question-no">Câu @q.QuestionNo</strong>
+                                                        <span>@q.Content</span>
+                                                    </div>
+                                                    <div class="option-list">
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="A" class="answer-input" data-qid="@q.Id"> <span>A. @q.OptionA</span></label>
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="B" class="answer-input" data-qid="@q.Id"> <span>B. @q.OptionB</span></label>
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="C" class="answer-input" data-qid="@q.Id"> <span>C. @q.OptionC</span></label>
+                                                        <label class="option-label"><input type="radio" name="q_@q.Id" value="D" class="answer-input" data-qid="@q.Id"> <span>D. @q.OptionD</span></label>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-xl-3">
+                    <aside class="navigator-panel">
+                        <h3 class="navigator-title">
+                            <i class="fas fa-th-large"></i>
+                            Điều hướng câu hỏi
+                        </h3>
+                        <p class="navigator-hint">Nhấn vào số câu để di chuyển nhanh. Ô màu xanh là câu đã trả lời.</p>
+                        <div class="nav-grid">
+                            @foreach (var q in allQuestions)
+                            {
+                                <a class="btn q-nav-btn" data-qid="@q.Id" href="#q-@q.Id">@q.QuestionNo</a>
+                            }
+                        </div>
+                        <div class="navigator-legend">
+                            <div><span class="legend-dot done"></span>Đã trả lời</div>
+                            <div><span class="legend-dot pending"></span>Chưa trả lời</div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section scripts {
+    <script>
+        var examId = @Model.Id;
+        var duration = @Model.Duration;
+        var startTime = '@startTime.ToString("o")';
+        var totalSeconds = duration * 60;
+        var elapsed = 0;
+
+        var timerInterval = setInterval(function () {
+            elapsed++;
+            var remaining = totalSeconds - elapsed;
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                submitExam(true);
+                return;
+            }
+
+            var mins = Math.floor(remaining / 60);
+            var secs = remaining % 60;
+            $('#timer-text').text(mins + ':' + (secs < 10 ? '0' : '') + secs);
+
+            var timerBar = $('#timer-bar');
+            if (remaining <= 60) {
+                timerBar.addClass('danger').removeClass('warning');
+            } else if (remaining <= 300) {
+                timerBar.addClass('warning').removeClass('danger');
+            }
+        }, 1000);
+
+        $(document).on('change', '.answer-input', function () {
+            var qid = $(this).data('qid');
+            $('[data-qid="' + qid + '"].q-nav-btn').addClass('answered');
+        });
+
+        $('#btnSubmit').click(function () {
+            var answered = $('.answer-input:checked').length;
+            var total = @allQuestions.Count;
+            if (confirm('Bạn đã trả lời ' + answered + '/' + total + ' câu. Nộp bài ngay bây giờ?')) {
+                submitExam(false);
+            }
+        });
+
+        function submitExam(auto) {
+            clearInterval(timerInterval);
+            var answers = [];
+            $('.answer-input:checked').each(function () {
+                answers.push({
+                    questionId: parseInt($(this).data('qid')),
+                    selectedOption: $(this).val()
+                });
+            });
+
+            $.ajax({
+                url: '/Test/Submit',
+                type: 'POST',
+                contentType: 'application/json',
+                headers: { 'X-Start-Time': startTime },
+                data: JSON.stringify({ examId: examId, answers: answers, elapsedSeconds: elapsed }),
+                success: function (res) {
+                    if (res && res.success === false) {
+                        var errorMessage = (res.error && res.error.message) ? res.error.message : 'Nộp bài thất bại.';
+                        alert(errorMessage);
+                        return;
+                    }
+
+                    var payload = (res && res.result) ? res.result : res;
+                    var resultId = payload ? (payload.resultId || payload.id || payload.Id) : null;
+
+                    if (resultId) {
+                        window.location.href = '/Test/Result/' + resultId;
+                        return;
+                    }
+
+                    alert('Đã nộp bài nhưng không mở được kết quả. Hệ thống sẽ chuyển sang lịch sử thi.');
+                    window.location.href = '/Test/History';
+                },
+                error: function (xhr) {
+                    var message = 'Lỗi khi nộp bài.';
+                    if (xhr && xhr.responseJSON && xhr.responseJSON.error && xhr.responseJSON.error.message) {
+                        message = xhr.responseJSON.error.message;
+                    }
+                    alert(message);
+                }
+            });
+        }
+    </script>
+}

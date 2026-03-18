@@ -1,0 +1,606 @@
+@using TOEIC.Web.Startup
+@model List<TOEIC.Exams.Dto.ExamDto>
+@{
+    ViewBag.Title = "Quản lý đề thi";
+    ViewBag.CurrentPageName = PageNames.Exams;
+
+    var publishedCount = 0;
+    foreach (var item in Model)
+    {
+        if (item.Status == TOEIC.AppEntities.ExamStatus.Published)
+        {
+            publishedCount++;
+        }
+    }
+
+    var draftCount = Model.Count - publishedCount;
+}
+
+@section styles {
+    <style>
+        .exam-admin-page {
+            padding: 24px 0 40px;
+            background:
+                radial-gradient(circle at top left, rgba(18, 146, 137, 0.14), transparent 30%),
+                radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 28%),
+                linear-gradient(180deg, #f4f8fc 0%, #edf4f7 52%, #f8fbfd 100%);
+            border-radius: 28px;
+        }
+
+        .exam-admin-hero {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 28px 30px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #153a5b 0%, #0f6d7a 58%, #23a4b5 100%);
+            box-shadow: 0 28px 60px rgba(13, 48, 80, 0.18);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .exam-admin-hero::after {
+            content: "";
+            position: absolute;
+            right: -90px;
+            bottom: -130px;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.10);
+        }
+
+        .exam-admin-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .exam-admin-title {
+            margin: 0 0 10px;
+            font-size: 2.35rem;
+            line-height: 1.08;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .exam-admin-title i {
+            margin-right: 10px;
+        }
+
+        .exam-admin-subtitle {
+            max-width: 700px;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.86);
+            font-size: 15px;
+            line-height: 1.75;
+        }
+
+        .exam-admin-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            border-radius: 16px;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+        }
+
+        .exam-admin-upload-btn:hover,
+        .exam-admin-upload-btn:focus {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.22);
+            text-decoration: none;
+        }
+
+        .exam-admin-alert {
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(20, 184, 166, 0.10));
+            color: #155e52;
+            box-shadow: 0 16px 36px rgba(24, 93, 82, 0.08);
+        }
+
+        .exam-admin-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .exam-admin-summary-card {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(191, 208, 220, 0.7);
+            border-radius: 22px;
+            padding: 20px 22px;
+            box-shadow: 0 18px 40px rgba(28, 54, 84, 0.08);
+        }
+
+        .exam-admin-summary-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #6c8195;
+            margin-bottom: 10px;
+        }
+
+        .exam-admin-summary-value {
+            display: block;
+            font-size: 30px;
+            line-height: 1;
+            font-weight: 800;
+            color: #143652;
+            margin-bottom: 8px;
+        }
+
+        .exam-admin-summary-hint {
+            margin: 0;
+            color: #597086;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .exam-admin-panel {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(190, 206, 220, 0.72);
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(28, 54, 84, 0.10);
+        }
+
+        .exam-admin-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 22px 24px 18px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(246, 250, 252, 0.92));
+            border-bottom: 1px solid #dbe6ee;
+        }
+
+        .exam-admin-panel-title {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            color: #143652;
+            letter-spacing: -0.03em;
+        }
+
+        .exam-admin-panel-title i {
+            color: #14868a;
+            margin-right: 10px;
+        }
+
+        .exam-admin-panel-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #e8f5f8 0%, #f2fbfd 100%);
+            color: #18516d;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border: 1px solid #d6e7ee;
+        }
+
+        .exam-admin-table {
+            margin: 0;
+        }
+
+        .exam-admin-table thead th {
+            border: none;
+            padding: 18px 16px;
+            background: linear-gradient(135deg, #153a5b 0%, #0f6d7a 58%, #1d8fa0 100%);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .exam-admin-table tbody td {
+            padding: 20px 16px;
+            vertical-align: middle;
+            border-top: 1px solid #e4edf3;
+            color: #16324a;
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        .exam-admin-table tbody tr:nth-child(even) td {
+            background: rgba(245, 249, 252, 0.92);
+        }
+
+        .exam-admin-table tbody tr:hover td {
+            background: #f0f8fb;
+        }
+
+        .exam-id-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 42px;
+            height: 42px;
+            padding: 0 12px;
+            border-radius: 999px;
+            background: #eff6fb;
+            border: 1px solid #d5e4ee;
+            color: #153a5b;
+            font-weight: 800;
+        }
+
+        .exam-link {
+            color: #123b61;
+            font-weight: 800;
+            font-size: 20px;
+            line-height: 1.35;
+            text-decoration: none;
+        }
+
+        .exam-link:hover,
+        .exam-link:focus {
+            color: #14868a;
+            text-decoration: none;
+        }
+
+        .exam-meta-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: #f5f9fc;
+            border: 1px solid #dfe8ef;
+            color: #153a5b;
+            font-weight: 700;
+        }
+
+        .exam-meta-inline i {
+            color: #14868a;
+        }
+
+        .exam-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+
+        .exam-badge-info {
+            background: linear-gradient(135deg, #e7f8fb 0%, #f4fcff 100%);
+            color: #14697a;
+            border-color: #cbe8ef;
+        }
+
+        .exam-badge-success {
+            background: linear-gradient(135deg, #e8f8ef 0%, #f3fdf7 100%);
+            color: #1f7a47;
+            border-color: #cbe8d8;
+        }
+
+        .exam-badge-warning {
+            background: linear-gradient(135deg, #fff3d9 0%, #fffaf0 100%);
+            color: #996012;
+            border-color: #f3dca9;
+        }
+
+        .exam-creator {
+            color: #566d82;
+            font-weight: 700;
+        }
+
+        .exam-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .exam-action-btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 12px 24px rgba(18, 47, 73, 0.12);
+        }
+
+        .exam-action-btn:hover,
+        .exam-action-btn:focus {
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .exam-action-view {
+            background: linear-gradient(135deg, #16436a 0%, #14868a 100%);
+        }
+
+        .exam-action-publish {
+            background: linear-gradient(135deg, #1b8a75 0%, #22b07f 100%);
+        }
+
+        .exam-action-unpublish {
+            background: linear-gradient(135deg, #c98b17 0%, #f0b429 100%);
+        }
+
+        .exam-action-delete {
+            background: linear-gradient(135deg, #b22b3d 0%, #d64045 100%);
+        }
+
+        .exam-empty {
+            padding: 54px 24px;
+            text-align: center;
+            color: #5b7387;
+        }
+
+        .exam-empty i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 82px;
+            height: 82px;
+            margin-bottom: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e8f5f8 0%, #f2fbfd 100%);
+            color: #14868a;
+            font-size: 34px;
+        }
+
+        .exam-empty h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #16324f;
+            margin-bottom: 10px;
+        }
+
+        .exam-empty p {
+            margin: 0 auto;
+            max-width: 520px;
+            line-height: 1.7;
+        }
+
+        @@media (max-width: 991.98px) {
+            .exam-admin-hero {
+                flex-direction: column;
+            }
+
+            .exam-admin-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .exam-admin-panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+}
+
+<section class="content exam-admin-page">
+    <div class="container-fluid">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert exam-admin-alert alert-dismissible fade show">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <i class="fas fa-check-circle mr-2"></i>@TempData["Success"]
+            </div>
+        }
+
+        <div class="exam-admin-hero">
+            <div>
+                <span class="exam-admin-kicker">
+                    <i class="fas fa-layer-group"></i>
+                    Exam Studio
+                </span>
+                <h1 class="exam-admin-title">
+                    <i class="fas fa-file-alt"></i>Quản lý đề thi
+                </h1>
+            </div>
+
+            <div>
+                <a href="@Url.Action("Upload")" class="exam-admin-upload-btn">
+                    <i class="fas fa-upload"></i>
+                    Tải đề từ file Word
+                </a>
+            </div>
+        </div>
+
+        <div class="exam-admin-summary">
+            <div class="exam-admin-summary-card">
+                <span class="exam-admin-summary-label">Tổng số đề</span>
+                <span class="exam-admin-summary-value">@Model.Count</span>
+                <p class="exam-admin-summary-hint">Tất cả đề thi đang được lưu trong hệ thống quản lý.</p>
+            </div>
+            <div class="exam-admin-summary-card">
+                <span class="exam-admin-summary-label">Đã xuất bản</span>
+                <span class="exam-admin-summary-value">@publishedCount</span>
+                <p class="exam-admin-summary-hint">Các đề có thể hiển thị cho người dùng vào làm bài ngay.</p>
+            </div>
+            <div class="exam-admin-summary-card">
+                <span class="exam-admin-summary-label">Bản nháp</span>
+                <span class="exam-admin-summary-value">@draftCount</span>
+                <p class="exam-admin-summary-hint">Những đề cần tiếp tục chỉnh sửa trước khi mở công khai.</p>
+            </div>
+        </div>
+
+        <div class="exam-admin-panel">
+            <div class="exam-admin-panel-header">
+                <h2 class="exam-admin-panel-title">
+                    <i class="fas fa-list-ul"></i>Danh sách đề thi
+                </h2>
+                <span class="exam-admin-panel-pill">
+                    <i class="fas fa-book-open"></i>
+                    @Model.Count đề hiện có
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table exam-admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">#</th>
+                            <th>Tiêu đề</th>
+                            <th style="width: 160px;">Thời gian</th>
+                            <th style="width: 150px;">Số câu</th>
+                            <th style="width: 170px;">Trạng thái</th>
+                            <th style="width: 180px;">Người tạo</th>
+                            <th style="width: 180px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7">
+                                    <div class="exam-empty">
+                                        <i class="fas fa-folder-open"></i>
+                                        <h3>Chưa có đề thi nào</h3>
+                                        <p>Hãy tải đề từ file Word để bắt đầu xây dựng thư viện đề thi TOEIC trong khu vực quản trị.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var exam in Model)
+                            {
+                                var isPublished = exam.Status == TOEIC.AppEntities.ExamStatus.Published;
+
+                                <tr>
+                                    <td>
+                                        <span class="exam-id-chip">@exam.Id</span>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Detail", new { id = exam.Id })" class="exam-link">
+                                            @exam.Title
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="exam-meta-inline">
+                                            <i class="fas fa-clock"></i>
+                                            @exam.Duration phút
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="exam-badge exam-badge-info">
+                                            <i class="fas fa-list-ol"></i>
+                                            @exam.QuestionCount câu
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (isPublished)
+                                        {
+                                            <span class="exam-badge exam-badge-success">
+                                                <i class="fas fa-check-circle"></i>
+                                                Đã xuất bản
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="exam-badge exam-badge-warning">
+                                                <i class="fas fa-pen"></i>
+                                                Bản nháp
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="exam-creator">@exam.CreatorName</span>
+                                    </td>
+                                    <td>
+                                        <div class="exam-actions">
+                                            <a href="@Url.Action("Detail", new { id = exam.Id })"
+                                               class="exam-action-btn exam-action-view"
+                                               title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            @if (isPublished)
+                                            {
+                                                <button class="exam-action-btn exam-action-unpublish btn-unpublish"
+                                                        data-id="@exam.Id"
+                                                        title="Gỡ xuất bản">
+                                                    <i class="fas fa-undo"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="exam-action-btn exam-action-publish btn-publish"
+                                                        data-id="@exam.Id"
+                                                        title="Xuất bản đề thi">
+                                                    <i class="fas fa-paper-plane"></i>
+                                                </button>
+                                            }
+                                            <button class="exam-action-btn exam-action-delete btn-delete"
+                                                    data-id="@exam.Id"
+                                                    title="Xóa đề thi">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $('.btn-publish').click(function () {
+                var id = $(this).data('id');
+                if (confirm('Bạn có chắc muốn xuất bản đề thi này?')) {
+                    $.post('/Exams/Publish?id=' + id, function () {
+                        location.reload();
+                    });
+                }
+            });
+
+            $('.btn-unpublish').click(function () {
+                var id = $(this).data('id');
+                if (confirm('Bạn có chắc muốn gỡ xuất bản đề thi này?')) {
+                    $.post('/Exams/Unpublish?id=' + id, function () {
+                        location.reload();
+                    });
+                }
+            });
+
+            $('.btn-delete').click(function () {
+                var id = $(this).data('id');
+                if (confirm('Xóa đề thi này? Tất cả câu hỏi và kết quả thi liên quan sẽ bị xóa.')) {
+                    $.post('/Exams/Delete?id=' + id, function () {
+                        location.reload();
+                    });
+                }
+            });
+        });
+    </script>
+}

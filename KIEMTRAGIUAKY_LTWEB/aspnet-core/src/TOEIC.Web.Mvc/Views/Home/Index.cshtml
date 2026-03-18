@@ -1,0 +1,176 @@
+﻿@{
+    Layout = null;
+    var testLibraryUrl = Url.Action("Index", "Test");
+    var loginUrl = Url.Action("Login", "Account", new { returnUrl = "/Test" });
+    var historyLoginUrl = Url.Action("Login", "Account", new { returnUrl = "/Test/History" });
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TOEIC Reading Hub</title>
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+        }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .home-fade-up {
+            animation: fadeUp .75s ease both;
+        }
+
+        @@keyframes ctaGlow {
+            0%, 100% {
+                box-shadow: 0 10px 24px rgba(14, 165, 233, .22);
+            }
+
+            50% {
+                box-shadow: 0 14px 34px rgba(14, 165, 233, .46);
+            }
+        }
+
+        .hero-cta {
+            animation: ctaGlow 1.8s ease-in-out infinite;
+        }
+
+        .hero-cta:hover {
+            box-shadow: 0 18px 36px rgba(14, 165, 233, .52);
+        }
+    </style>
+</head>
+<body class="tw-min-h-screen tw-bg-slate-100 tw-text-slate-900">
+    <main class="tw-mx-auto tw-max-w-5xl tw-px-4 tw-py-6 sm:tw-px-6 sm:tw-py-8">
+        <header class="home-fade-up tw-mb-5 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-px-4 tw-py-3 tw-shadow-sm">
+            <a href="/" class="tw-flex tw-items-center tw-gap-2 tw-no-underline">
+                <span class="tw-inline-flex tw-h-9 tw-w-9 tw-items-center tw-justify-center tw-rounded-lg tw-bg-gradient-to-br tw-from-cyan-500 tw-to-blue-600 tw-text-base tw-font-extrabold tw-text-white">T</span>
+                <span class="tw-text-sm tw-font-extrabold tw-text-slate-900 sm:tw-text-base">TOEIC Reading Hub</span>
+            </a>
+
+            <nav class="tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-text-xs tw-font-semibold tw-text-slate-600 sm:tw-gap-5 sm:tw-text-sm">
+                <a href="#de-thi" class="hover:tw-text-blue-700">Đề thi</a>
+                <a href="#muc-tieu" class="hover:tw-text-blue-700">Mục tiêu</a>
+                <a href="#huong-dan" class="hover:tw-text-blue-700">Hướng dẫn</a>
+                <a href="@loginUrl" class="hover:tw-text-blue-700">Đăng nhập</a>
+            </nav>
+        </header>
+
+        <section class="home-fade-up tw-rounded-3xl tw-bg-gradient-to-br tw-from-sky-600 tw-via-blue-600 tw-to-cyan-600 tw-p-5 tw-text-white tw-shadow-2xl sm:tw-p-8">
+            <p class="tw-text-xs tw-font-bold tw-uppercase tw-tracking-[0.14em] tw-text-sky-100">Trang chủ luyện thi TOEIC Reading</p>
+            <h1 class="tw-mt-2 tw-text-3xl tw-font-extrabold tw-leading-tight sm:tw-text-5xl">
+                Đạt mục tiêu điểm số. Bắt đầu ngay.
+            </h1>
+            <p class="tw-mt-3 tw-max-w-3xl tw-text-sm tw-leading-7 tw-text-cyan-50 sm:tw-text-base">
+                Hệ thống tập trung vào luyện đề TOEIC Reading, chấm điểm ngay và lưu lịch sử thi rõ ràng.
+                Đăng nhập một lần để vào khu thi chính thức và lưu đầy đủ kết quả luyện tập của bạn.
+            </p>
+
+            <div class="tw-mt-5 tw-flex tw-flex-wrap tw-gap-3">
+                <a href="@loginUrl" class="hero-cta tw-inline-flex tw-min-h-12 tw-whitespace-nowrap tw-items-center tw-justify-center tw-rounded-xl tw-border-2 tw-border-white/90 tw-bg-white tw-px-7 tw-py-2.5 tw-text-sm tw-font-extrabold tw-text-blue-700 tw-no-underline tw-transition tw-duration-300 hover:tw--translate-y-0.5 hover:tw-bg-slate-50 hover:tw-shadow-2xl focus:tw-outline-none focus:tw-ring-2 focus:tw-ring-white/80 active:tw-translate-y-0">
+                    Vào khu thi
+                </a>
+            </div>
+        </section>
+
+        <section id="de-thi" class="home-fade-up tw-mt-5 tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-5 tw-shadow-sm sm:tw-p-6">
+            <div class="tw-flex tw-flex-wrap tw-items-end tw-justify-between tw-gap-3">
+                <div>
+                    <p class="tw-text-xs tw-font-bold tw-uppercase tw-tracking-[0.14em] tw-text-slate-500">Thư viện đề</p>
+                    <h2 class="tw-mt-1 tw-text-2xl tw-font-extrabold">Đề thi luyện tập phổ biến</h2>
+                </div>
+                <a href="@testLibraryUrl" class="tw-inline-flex tw-h-10 tw-items-center tw-justify-center tw-rounded-xl tw-bg-blue-50 tw-px-4 tw-text-sm tw-font-bold tw-text-blue-700 tw-no-underline hover:tw-bg-blue-100">
+                    Xem tất cả đề
+                </a>
+            </div>
+
+            <div class="tw-mt-4 tw-grid tw-gap-3 sm:tw-grid-cols-2 lg:tw-grid-cols-4">
+                <article class="tw-rounded-xl tw-border tw-border-slate-200 tw-bg-slate-50 tw-p-3 tw-transition hover:tw--translate-y-0.5 hover:tw-shadow-md">
+                    <h3 class="tw-text-sm tw-font-extrabold">Reading Test 1</h3>
+                    <p class="tw-mt-2 tw-text-xs tw-text-slate-500">Độ khó: Trung bình</p>
+                    <p class="tw-mt-1 tw-text-xs tw-text-slate-500">2.5k lượt thi</p>
+                </article>
+                <article class="tw-rounded-xl tw-border tw-border-slate-200 tw-bg-slate-50 tw-p-3 tw-transition hover:tw--translate-y-0.5 hover:tw-shadow-md">
+                    <h3 class="tw-text-sm tw-font-extrabold">Reading Test 2</h3>
+                    <p class="tw-mt-2 tw-text-xs tw-text-slate-500">Độ khó: Khó</p>
+                    <p class="tw-mt-1 tw-text-xs tw-text-slate-500">1.8k lượt thi</p>
+                </article>
+                <article class="tw-rounded-xl tw-border tw-border-slate-200 tw-bg-slate-50 tw-p-3 tw-transition hover:tw--translate-y-0.5 hover:tw-shadow-md">
+                    <h3 class="tw-text-sm tw-font-extrabold">Part 7 Chuyên đề</h3>
+                    <p class="tw-mt-2 tw-text-xs tw-text-slate-500">Độ khó: Dễ</p>
+                    <p class="tw-mt-1 tw-text-xs tw-text-slate-500">3.0k lượt thi</p>
+                </article>
+                <article class="tw-rounded-xl tw-border tw-border-slate-200 tw-bg-slate-50 tw-p-3 tw-transition hover:tw--translate-y-0.5 hover:tw-shadow-md">
+                    <h3 class="tw-text-sm tw-font-extrabold">Part 5 Ngữ pháp</h3>
+                    <p class="tw-mt-2 tw-text-xs tw-text-slate-500">Độ khó: Khó</p>
+                    <p class="tw-mt-1 tw-text-xs tw-text-slate-500">1.2k lượt thi</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="muc-tieu" class="home-fade-up tw-mt-5 tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-5 tw-shadow-sm sm:tw-p-6">
+            <p class="tw-text-xs tw-font-bold tw-uppercase tw-tracking-[0.14em] tw-text-slate-500">Lộ trình điểm số</p>
+            <h2 class="tw-mt-1 tw-text-2xl tw-font-extrabold">Chọn mục tiêu điểm TOEIC</h2>
+
+            <div class="tw-mt-4 tw-grid tw-gap-3 sm:tw-grid-cols-3">
+                <article class="tw-rounded-2xl tw-bg-gradient-to-br tw-from-cyan-500 tw-to-sky-600 tw-p-4 tw-text-white tw-shadow-md">
+                    <p class="tw-text-4xl tw-font-extrabold">450+</p>
+                    <p class="tw-mt-1 tw-text-sm tw-font-bold">Mức nền tảng</p>
+                    <p class="tw-mt-2 tw-text-xs tw-leading-6 tw-text-cyan-50">Củng cố ngữ pháp và phản xạ đọc cơ bản.</p>
+                </article>
+                <article class="tw-rounded-2xl tw-bg-gradient-to-br tw-from-blue-600 tw-to-blue-700 tw-p-4 tw-text-white tw-shadow-md">
+                    <p class="tw-text-4xl tw-font-extrabold">650+</p>
+                    <p class="tw-mt-1 tw-text-sm tw-font-bold">Mức trung cấp</p>
+                    <p class="tw-mt-2 tw-text-xs tw-leading-6 tw-text-blue-50">Tăng tốc độ đọc và xử lý câu bẫy hiệu quả.</p>
+                </article>
+                <article class="tw-rounded-2xl tw-bg-gradient-to-br tw-from-indigo-600 tw-to-indigo-700 tw-p-4 tw-text-white tw-shadow-md">
+                    <p class="tw-text-4xl tw-font-extrabold">800+</p>
+                    <p class="tw-mt-1 tw-text-sm tw-font-bold">Mức nâng cao</p>
+                    <p class="tw-mt-2 tw-text-xs tw-leading-6 tw-text-indigo-50">Nâng độ chính xác toàn bộ bài Reading.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="huong-dan" class="home-fade-up tw-mt-5 tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-p-5 tw-shadow-sm sm:tw-p-6">
+            <h2 class="tw-text-2xl tw-font-extrabold">Bắt đầu trong 3 bước</h2>
+            <div class="tw-mt-4 tw-grid tw-gap-3 md:tw-grid-cols-3">
+                <article class="tw-rounded-xl tw-bg-slate-50 tw-p-4">
+                    <p class="tw-text-xs tw-font-bold tw-text-slate-500">Bước 1</p>
+                    <p class="tw-mt-1 tw-text-sm tw-font-semibold tw-text-slate-800">Mở thư viện đề thi</p>
+                </article>
+                <article class="tw-rounded-xl tw-bg-slate-50 tw-p-4">
+                    <p class="tw-text-xs tw-font-bold tw-text-slate-500">Bước 2</p>
+                    <p class="tw-mt-1 tw-text-sm tw-font-semibold tw-text-slate-800">Đăng nhập khi sẵn sàng thi</p>
+                </article>
+                <article class="tw-rounded-xl tw-bg-slate-50 tw-p-4">
+                    <p class="tw-text-xs tw-font-bold tw-text-slate-500">Bước 3</p>
+                    <p class="tw-mt-1 tw-text-sm tw-font-semibold tw-text-slate-800">Nộp bài và xem kết quả ngay</p>
+                </article>
+            </div>
+        </section>
+
+        <footer class="home-fade-up tw-mt-5 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3 tw-rounded-2xl tw-border tw-border-slate-200 tw-bg-white tw-px-4 tw-py-3 tw-text-xs tw-text-slate-500 sm:tw-px-6">
+            <div class="tw-flex tw-flex-wrap tw-gap-3">
+                <a href="@testLibraryUrl" class="tw-font-semibold tw-text-slate-600 tw-no-underline hover:tw-text-blue-700">Vào đề thi</a>
+                <a href="@historyLoginUrl" class="tw-font-semibold tw-text-slate-600 tw-no-underline hover:tw-text-blue-700">Lịch sử thi</a>
+                <a href="@loginUrl" class="tw-font-semibold tw-text-slate-600 tw-no-underline hover:tw-text-blue-700">Đăng nhập</a>
+            </div>
+            <p class="tw-m-0">© 2026 TOEIC Reading Hub</p>
+        </footer>
+    </main>
+</body>
+</html>
